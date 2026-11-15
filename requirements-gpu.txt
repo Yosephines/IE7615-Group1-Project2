@@ -1,0 +1,13 @@
+# Milestone 2 noise-schedule experiment (notebook 07) and the regression tests.
+# Install on top of requirements.txt:  python -m pip install -r requirements.txt -r requirements-gpu.txt
+# Verified on macOS (Apple M1 Max, MPS) with Python 3.13. On Colab or another CUDA machine,
+# install the CUDA build of the same torch version.
+torch==2.14.1
+diffusers==0.42.1
+transformers==5.22.1
+accelerate==1.15.0
+safetensors==0.8.0
+huggingface_hub==2.4.0
+tokenizers==0.23.3
+pytest==9.2.0
+nbconvert==7.17.2

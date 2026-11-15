@@ -41,3 +41,15 @@ figcaption { font-size: 9pt; color: var(--muted); }
 .cover-date { position: absolute; bottom: 0.3in; left: 0; right: 0; font-size: 14pt; }
 .refs p { text-align: left; font-size: 9pt; margin: 0.15em 0; }
 figure .gallery { margin-bottom: 0.3em; }
+/* Milestone 2: pipeline diagram and compact figures */
+.flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.35em 0.9em; margin: 0.4em 0 0.2em; font-size: 8.6pt; line-height: 1.25; }
+.flow div { border: 1px solid var(--rule); border-radius: 4px; background: var(--band); padding: 0.35em 0.45em; position: relative; }
+.flow div b { display: block; color: var(--head); font-size: 8.8pt; }
+.flow div.custom { background: #e3efe9; border-color: #6f9c86; }
+.flow div:not(:nth-child(4n))::after { content: "\2192"; position: absolute; right: -0.85em; top: 38%; color: var(--muted); }
+.half { width: 62%; margin: 0 auto; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6em; }
+.two figure { margin: 0; }
+.w80 { width: 80%; margin-left: auto; margin-right: auto; }
+.w72 { width: 72%; margin-left: auto; margin-right: auto; }
+.w64 { width: 64%; margin-left: auto; margin-right: auto; }

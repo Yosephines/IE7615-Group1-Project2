@@ -34,3 +34,7 @@ mlruns/
 # Full validation samples are retained locally; comparison sheets and run settings are versioned.
 /project/results/generation/validation/
 /project/results/generation/validation_comparison.png
+
+# Milestone 2 noise-schedule run: full-size images, latents and features stay local
+/results/noise_schedule/cache/
+/results/noise_schedule/run.log

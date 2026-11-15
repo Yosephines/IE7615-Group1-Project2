@@ -1,0 +1,16 @@
+{
+  "expected_images": 816,
+  "completed_images": 816,
+  "safety_flags": 17,
+  "blank_images": 17,
+  "all_hashes_verified": true,
+  "matched_initial_noise": true,
+  "repeat_check": {
+    "config_id": "pndm_25",
+    "prompt_id": "v001",
+    "identical": true,
+    "max_abs_pixel_difference": 0
+  },
+  "evaluation_split_used": false,
+  "training_performed": false
+}

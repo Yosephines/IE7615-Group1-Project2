@@ -1,0 +1,260 @@
+{
+  "model": "stable-diffusion-v1-5/stable-diffusion-v1-5",
+  "revision": "451f4fe16113bff5a5d2269ed5ad43b0592e9a14",
+  "clip_model": "openai/clip-vit-base-patch32",
+  "clip_revision": "3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268",
+  "seeds": [
+    1001,
+    2001,
+    3001
+  ],
+  "guidance_scale": 7.5,
+  "resolution": [
+    512,
+    512
+  ],
+  "text_weight": 1.0,
+  "negative_prompt": "",
+  "reference": "ddim_100",
+  "baseline": "pndm_25",
+  "display_prompts": [
+    "v001",
+    "v047"
+  ],
+  "prompts": [
+    {
+      "prompt_id": "v001",
+      "pair_id": "coco2017val_000000007511",
+      "prompt": "A man is flying a kite at the beach."
+    },
+    {
+      "prompt_id": "v008",
+      "pair_id": "coco2017val_000000066038",
+      "prompt": "A group of people sit underneath umbrellas on the beach."
+    },
+    {
+      "prompt_id": "v014",
+      "pair_id": "coco2017val_000000124277",
+      "prompt": "A train that is going through a city."
+    },
+    {
+      "prompt_id": "v021",
+      "pair_id": "coco2017val_000000166287",
+      "prompt": "A couple of cows and some birds flying in the sky."
+    },
+    {
+      "prompt_id": "v027",
+      "pair_id": "coco2017val_000000190676",
+      "prompt": "A panoramic shot of several people standing near a plane."
+    },
+    {
+      "prompt_id": "v034",
+      "pair_id": "coco2017val_000000233825",
+      "prompt": "A den with a couch, table, book shelf and a television."
+    },
+    {
+      "prompt_id": "v041",
+      "pair_id": "coco2017val_000000273760",
+      "prompt": "A man standing on top of a tennis court holding a racquet."
+    },
+    {
+      "prompt_id": "v047",
+      "pair_id": "coco2017val_000000288882",
+      "prompt": "Two large giraffes inside a fenced area interact with one another"
+    },
+    {
+      "prompt_id": "v054",
+      "pair_id": "coco2017val_000000326542",
+      "prompt": "there is a male skier going down a hill"
+    },
+    {
+      "prompt_id": "v060",
+      "pair_id": "coco2017val_000000341973",
+      "prompt": "Two girls pose for a photo holding doughnuts."
+    },
+    {
+      "prompt_id": "v067",
+      "pair_id": "coco2017val_000000365385",
+      "prompt": "A toothbrush in a cup sitting next to a sink."
+    },
+    {
+      "prompt_id": "v074",
+      "pair_id": "coco2017val_000000395633",
+      "prompt": "A red and black boat floating on top of water."
+    },
+    {
+      "prompt_id": "v080",
+      "pair_id": "coco2017val_000000449406",
+      "prompt": "A zebra standing on a dirty rocky field."
+    },
+    {
+      "prompt_id": "v087",
+      "pair_id": "coco2017val_000000481159",
+      "prompt": "A horse standing in a field by a fence."
+    },
+    {
+      "prompt_id": "v093",
+      "pair_id": "coco2017val_000000551780",
+      "prompt": "A large clock mounted to the side of a building."
+    },
+    {
+      "prompt_id": "v100",
+      "pair_id": "coco2017val_000000577539",
+      "prompt": "A bowl of banana's, sprinkels, chocolate chips, and marshmellows."
+    }
+  ],
+  "configs": [
+    {
+      "config_id": "ddim_100",
+      "experiment": "reference",
+      "sampler": "ddim",
+      "steps": 100,
+      "overrides": {},
+      "label": "DDIM, 100 steps (reference)"
+    },
+    {
+      "config_id": "ddpm_10",
+      "experiment": "sampler_steps",
+      "sampler": "ddpm",
+      "steps": 10,
+      "overrides": {},
+      "label": "DDPM, 10 steps"
+    },
+    {
+      "config_id": "ddpm_25",
+      "experiment": "sampler_steps",
+      "sampler": "ddpm",
+      "steps": 25,
+      "overrides": {},
+      "label": "DDPM, 25 steps"
+    },
+    {
+      "config_id": "ddpm_50",
+      "experiment": "sampler_steps",
+      "sampler": "ddpm",
+      "steps": 50,
+      "overrides": {},
+      "label": "DDPM, 50 steps"
+    },
+    {
+      "config_id": "ddim_10",
+      "experiment": "sampler_steps",
+      "sampler": "ddim",
+      "steps": 10,
+      "overrides": {},
+      "label": "DDIM, 10 steps"
+    },
+    {
+      "config_id": "ddim_25",
+      "experiment": "sampler_steps",
+      "sampler": "ddim",
+      "steps": 25,
+      "overrides": {},
+      "label": "DDIM, 25 steps"
+    },
+    {
+      "config_id": "ddim_50",
+      "experiment": "sampler_steps",
+      "sampler": "ddim",
+      "steps": 50,
+      "overrides": {},
+      "label": "DDIM, 50 steps"
+    },
+    {
+      "config_id": "pndm_10",
+      "experiment": "sampler_steps",
+      "sampler": "pndm",
+      "steps": 10,
+      "overrides": {},
+      "label": "PNDM, 10 steps"
+    },
+    {
+      "config_id": "pndm_25",
+      "experiment": "sampler_steps",
+      "sampler": "pndm",
+      "steps": 25,
+      "overrides": {},
+      "label": "PNDM, 25 steps"
+    },
+    {
+      "config_id": "pndm_50",
+      "experiment": "sampler_steps",
+      "sampler": "pndm",
+      "steps": 50,
+      "overrides": {},
+      "label": "PNDM, 50 steps"
+    },
+    {
+      "config_id": "dpmpp_2m_10",
+      "experiment": "sampler_steps",
+      "sampler": "dpmpp_2m",
+      "steps": 10,
+      "overrides": {},
+      "label": "DPM-Solver++ 2M, 10 steps"
+    },
+    {
+      "config_id": "dpmpp_2m_25",
+      "experiment": "sampler_steps",
+      "sampler": "dpmpp_2m",
+      "steps": 25,
+      "overrides": {},
+      "label": "DPM-Solver++ 2M, 25 steps"
+    },
+    {
+      "config_id": "dpmpp_2m_50",
+      "experiment": "sampler_steps",
+      "sampler": "dpmpp_2m",
+      "steps": 50,
+      "overrides": {},
+      "label": "DPM-Solver++ 2M, 50 steps"
+    },
+    {
+      "config_id": "dpmpp_2m_25_karras",
+      "experiment": "schedule",
+      "sampler": "dpmpp_2m",
+      "steps": 25,
+      "overrides": {
+        "use_karras_sigmas": true
+      },
+      "label": "DPM-Solver++ 2M, 25 steps, Karras sigmas"
+    },
+    {
+      "config_id": "ddim_25_trailing",
+      "experiment": "schedule",
+      "sampler": "ddim",
+      "steps": 25,
+      "overrides": {
+        "timestep_spacing": "trailing"
+      },
+      "label": "DDIM, 25 steps, trailing timesteps"
+    },
+    {
+      "config_id": "ddim_25_linear",
+      "experiment": "schedule",
+      "sampler": "ddim",
+      "steps": 25,
+      "overrides": {
+        "beta_schedule": "linear",
+        "beta_start": 0.0001,
+        "beta_end": 0.02
+      },
+      "label": "DDIM, 25 steps, linear betas (not the training schedule)"
+    },
+    {
+      "config_id": "ddim_25_cosine",
+      "experiment": "schedule",
+      "sampler": "ddim",
+      "steps": 25,
+      "overrides": {
+        "beta_schedule": "squaredcos_cap_v2"
+      },
+      "label": "DDIM, 25 steps, cosine betas (not the training schedule)"
+    }
+  ],
+  "initial_noise": "torch.randn((1,4,64,64)) from a CPU generator seeded with the image seed, cast to float16",
+  "step_noise": "DDPM only: per-image CPU generators seeded with the image seed",
+  "manifest_sha256": "2056360ac34b3873d1be12f35cbbf7e5547f4780073e9f969ee69da32d7a0baa",
+  "evaluation_split_used": false,
+  "training_performed": false,
+  "protocol_sha256": "b30eb4cb1e4ffc38e847e56cef0a13363e24bf774835e0237b6780f5cba3d329"
+}
