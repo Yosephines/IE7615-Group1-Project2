@@ -1,0 +1,4 @@
+metric,distribution,value,split_sd,n_generated,n_reference,direction
+FID,Generated vs. reference,195.86780665086764,,100,100,Lower
+IS,Generated,9.246742248535156,0.5415137410163879,100,0,Higher
+IS,Reference (context),9.883711814880371,0.8287319540977478,0,100,Context
