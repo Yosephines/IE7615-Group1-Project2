@@ -1,0 +1,16 @@
+prompt_id,prompt,seed,clip_similarity,alignment_group
+e096,A small kitten standing in a blue hat on top of a table.,10096,0.3801342844963074,High
+e090,A white and blue buss driving on a cobblestone road.,10090,0.37854456901550293,High
+e044,A traffic light over a street with a sign that reads K.,10044,0.37028375267982483,High
+e005,A green netted bed in a light filled bedroom.,10005,0.369758278131485,High
+e007,Three fire hydrants in front of a huge building.,10007,0.36412352323532104,High
+e015,two flatbread pieces covered with different ingredients in between a flight of beers,10015,0.3127927780151367,Medium
+e062,A giraffe and its pack standing in an enclosure.,10062,0.3114655911922455,Medium
+e049,Four bowls of different eatables are kept on the slab.,10049,0.30976998805999756,Medium
+e078,a person riding a snow board falling to the ground,10078,0.3097141683101654,Medium
+e100,A man riding a wave on top of a yellow board.,10100,0.3096606433391571,Medium
+e056,"A kitchen area with a stove, sink and microwave.",10056,0.2693125307559967,Low
+e073,a white boat some green hills and water,10073,0.26591551303863525,Low
+e031,Someone is standing near a train that is parked.,10031,0.262319415807724,Low
+e074,A train parked next to some train tracks.,10074,0.2519034147262573,Low
+e046,A large crowd gathered watching another smaller crowd,10046,0.22984369099140167,Low
