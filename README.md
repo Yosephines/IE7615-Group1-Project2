@@ -4,6 +4,19 @@ Text-to-image generation with a Transformer text encoder and Stable Diffusion.
 
 ## Start here
 
+- **Milestone 3:** Read the [Milestone 3 draft final report](reports/milestone03_report.pdf). It answers *how good is the pipeline, numerically?* and *where does it succeed and fail, and why?* on 100 held-out evaluation captions, with FID/KID/IS, prompt-to-image alignment, a parameter-sensitivity study and a comparison of five pipeline variants.
+
+| Milestone 3 deliverable | File | Owner |
+| --- | --- | --- |
+| Quantitative evaluation notebook (FID, Inception Score) | [`notebooks/08_quantitative_evaluation.ipynb`](notebooks/08_quantitative_evaluation.ipynb) | Dario Garza |
+| Qualitative alignment notebook (CLIP, human review) | [`notebooks/09_qualitative_evaluation.ipynb`](notebooks/09_qualitative_evaluation.ipynb) | Aditi Rao |
+| Parameter-sensitivity notebook (sampler × steps × guidance) | [`notebooks/10_parameter_sensitivity.ipynb`](notebooks/10_parameter_sensitivity.ipynb) | Yosephine Tong |
+| Comparative evaluation notebook (five variants, FID/KID/IS/CLIP) | [`notebooks/11_comparative_evaluation.ipynb`](notebooks/11_comparative_evaluation.ipynb) | Murat Akca |
+| Generated samples used in evaluation (images, prompts, seeds, hashes) | [`results/milestone03_quantitative_results/`](results/milestone03_quantitative_results/), [`results/milestone03_comparison/`](results/milestone03_comparison/), [`results/milestone03_sensitivity/galleries/`](results/milestone03_sensitivity/galleries/) | Dario Garza, Murat Akca, Yosephine Tong |
+| Plots and tables | `figures/` and CSV files in the folders above, [`results/milestone03_qualitative/`](results/milestone03_qualitative/) | all |
+| Sensitivity write-up | [`reports/milestone03_sensitivity.md`](reports/milestone03_sensitivity.md) | Yosephine Tong |
+| Draft final report | [`reports/milestone03_report.pdf`](reports/milestone03_report.pdf) | Murat Akca |
+
 - **Milestone 2:** Read the [Milestone 2 report](reports/milestone02_report.pdf). It covers the integrated text-to-image pipeline, baseline generation, the guidance-scale and sampler/noise-schedule experiments, and the plan for Milestone 3. The Canvas deliverables are the [integration write-up](reports/milestone02_integration_writeup.pdf), the [generated samples gallery](reports/milestone02_samples_gallery.pdf) and the [training logs and summary](reports/milestone02_logs_summary.pdf).
 
 | Milestone 2 deliverable | File | Owner |
@@ -54,6 +67,17 @@ python -m pytest tests                                                  # CPU on
 
 The run is resumable: it skips images that are already in its local cache (`results/noise_schedule/cache/`, not committed). On CUDA, install the CUDA build of the same torch version. `python project/scripts/noise_schedule_experiment.py analyze` rebuilds every table and chart from the committed CSV files without the model.
 
+**Milestone 3 notebooks.** Notebooks 08 and 09 run on a Colab GPU and install their packages in the first cell. Notebook 10 runs on a local CUDA GPU from the repository folder. Notebook 11 uses the same local environment as notebook 07 (`requirements-gpu.txt` pins TorchMetrics and torch-fidelity at the versions of notebook 08):
+
+```sh
+python project/scripts/comparative_evaluation.py run         # 500 images, about 70 minutes on an Apple M1 Max (or cuda)
+python project/scripts/comparative_evaluation.py references  # downloads the 900 validation/development COCO photos (local only)
+python project/scripts/comparative_evaluation.py features    # Inception and CLIP features (CPU)
+python project/scripts/comparative_evaluation.py analyze     # every table and figure in results/milestone03_comparison (CPU)
+```
+
+The generated images, logs and features are committed, so `analyze`, notebook 11 and the tests run without generating again.
+
 ## Reproduce the reported numbers
 
 | Result | How to rerun | Compare with |
@@ -65,6 +89,12 @@ The run is resumable: it skips images that are already in its local cache (`resu
 | Guidance scale: 288 sweep + 756 follow-up images | Run the [guidance notebook](notebooks/06_guidance_scale_experiment.ipynb) on a CUDA GPU | [`results/guidance_scale/run_metrics.csv`](results/guidance_scale/run_metrics.csv) |
 | Samplers and noise schedules: 816 images, 17 settings | `python project/scripts/noise_schedule_experiment.py run`, or run [notebook 07](notebooks/07_noise_schedule_sampling.ipynb) | [`results/noise_schedule/summary.csv`](results/noise_schedule/summary.csv), [`verification.json`](results/noise_schedule/verification.json) |
 | Every Milestone 2 number quoted in the reports | `python -m pytest tests` | [`tests/test_milestone2.py`](tests/test_milestone2.py) |
+| FID 195.9 and IS 9.25 on 100 held-out captions | Run [notebook 08](notebooks/08_quantitative_evaluation.ipynb) on a Colab GPU | [`results/milestone03_quantitative_results/metrics.csv`](results/milestone03_quantitative_results/metrics.csv) |
+| CLIP alignment 0.314 and the 15-image review | Run [notebook 09](notebooks/09_qualitative_evaluation.ipynb) on Colab | [`results/milestone03_qualitative/`](results/milestone03_qualitative/) |
+| Sensitivity study: 1,600 images, 10 settings | Run [notebook 10](notebooks/10_parameter_sensitivity.ipynb) on a CUDA GPU | [`results/milestone03_sensitivity/summary.csv`](results/milestone03_sensitivity/summary.csv) |
+| Comparison of five variants, real-vs-real FID, prompt groups | `python project/scripts/comparative_evaluation.py analyze`, or run [notebook 11](notebooks/11_comparative_evaluation.ipynb) | [`results/milestone03_comparison/metrics.csv`](results/milestone03_comparison/metrics.csv) |
+| Every Milestone 3 number in the draft report | `python -m pytest tests` | [`tests/test_milestone3.py`](tests/test_milestone3.py) |
+| Milestone 3 report PDF | `sh reports/build_reports.sh milestone03_report` | [`reports/milestone03_report.pdf`](reports/milestone03_report.pdf) |
 | Milestone 2 report PDFs | `python reports/src/make_milestone02_figures.py` then `sh reports/build_reports.sh milestone02_report milestone02_samples_gallery milestone02_logs_summary` | [`reports/`](reports/) |
 | Milestone 1 report PDFs | `python reports/src/make_baseline_gallery.py` then `sh reports/build_reports.sh` (macOS; needs pandoc and Google Chrome) | [`reports/`](reports/) |
 
@@ -75,11 +105,11 @@ Images generated on different GPUs or library versions can differ from the commi
 | Folder | Contents |
 | --- | --- |
 | `data/` | Dataset manifest (one row per pair with caption, split, source and license) and the 16 fixed baseline prompts |
-| `notebooks/` | Milestone 1 notebooks (01–03: dataset, CLIP embeddings, baseline generation) and Milestone 2 notebooks (04–07: baseline conditional generation, integration, guidance scale, samplers and noise schedules) |
-| `project/` | Dataset preparation and checking scripts, caption choices, split assignments and review records; `project/scripts/noise_schedule_experiment.py` and its figure script for Milestone 2 |
-| `reports/` | Milestone 1 and 2 PDFs, the baseline comparison sheet and gallery, and the report sources and build script in `reports/src/` |
-| `results/` | Milestone 2 logs and images: integration run (top level), `guidance_scale/` and `noise_schedule/` (per-image metrics, per-step diagnostics, summaries, figures and per-prompt galleries) |
-| `tests/` | Checks that the Milestone 2 logs are complete and consistent and that the reported numbers follow from them |
+| `notebooks/` | Milestone 1 notebooks (01–03: dataset, CLIP embeddings, baseline generation), Milestone 2 notebooks (04–07: baseline conditional generation, integration, guidance scale, samplers and noise schedules) and Milestone 3 notebooks (08–11: FID/IS, qualitative alignment, parameter sensitivity, comparative evaluation) |
+| `project/` | Dataset preparation and checking scripts, caption choices, split assignments and review records; `project/scripts/noise_schedule_experiment.py` and its figure script for Milestone 2; `project/scripts/comparative_evaluation.py`, `comparison_metrics.py` and `comparison_figures.py` for Milestone 3 |
+| `reports/` | Milestone 1, 2 and 3 PDFs, the baseline comparison sheet and gallery, and the report sources and build script in `reports/src/` |
+| `results/` | Milestone 2 logs and images: integration run (top level), `guidance_scale/` and `noise_schedule/` (per-image metrics, per-step diagnostics, summaries, figures and per-prompt galleries); Milestone 3 evaluation: `milestone03_quantitative_results/`, `milestone03_qualitative/`, `milestone03_sensitivity/` and `milestone03_comparison/` (images, prompts, seeds, hashes, features, metrics and figures) |
+| `tests/` | Checks that the Milestone 2 and 3 logs are complete and consistent and that the reported numbers follow from them |
 
 ## Milestone 1 results
 
@@ -102,6 +132,17 @@ The 16 baseline prompts come from the evaluation split. They were inspected only
 | Recommended for Milestone 3 | DPM-Solver++ 2M, 20–25 steps, trained noise schedule, guidance 7.5 |
 
 All Milestone 2 settings were compared on validation prompts only.
+
+## Milestone 3 results
+
+| Part | Result |
+| --- | --- |
+| FID / IS (100 held-out captions) | FID 195.9; IS 9.25 ± 0.54 (real photos 9.88 ± 0.83). Two sets of 100 real photos give FID 198–211, so FID at this size mainly measures sample size; KID separates generated (6.0 × 10⁻³) from real (≈ 0) |
+| Prompt-to-image alignment | Mean CLIP 0.314; failures are counts, relations, text and groups of people or animals. CLIP rates generated images above the real photos (0.315 vs 0.290) and does not catch count or relation errors |
+| Parameter sensitivity | Guidance 7.5 beats 5 (+0.003 CLIP); 10 steps match 25 at 56% less time; DPM-Solver++ gives more variety than DDIM at the same alignment |
+| Comparison of five variants | The chosen setting (DPM-Solver++ 2M, 25 steps, guidance 7.5) is at least as good as the Milestone 1 baseline (FID 196.5 vs 202.6, same CLIP); 10 steps match it 2.5× faster; guidance 3 is more realistic but less aligned; no guidance is worse on every metric |
+
+The evaluation captions were used only in Milestone 3, to report results; no setting was chosen from them.
 
 ## Sources and licenses
 

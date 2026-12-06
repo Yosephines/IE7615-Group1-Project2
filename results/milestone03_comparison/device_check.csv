@@ -1,0 +1,2 @@
+setting,fid_mac,fid_t4,fid_mac_vs_t4,clip_mac,clip_t4,mean_abs_clip_gap,mean_abs_pixel_difference,identical_images,images
+"DPM-Solver++ 2M, 25 steps, guidance 7.5",196.467409376462,195.86794737906072,6.54959283506787,0.314501,0.31443828,0.0019360068,1.6954784011840818,0,100

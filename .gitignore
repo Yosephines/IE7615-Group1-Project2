@@ -38,3 +38,6 @@ mlruns/
 # Milestone 2 noise-schedule run: full-size images, latents and features stay local
 /results/noise_schedule/cache/
 /results/noise_schedule/run.log
+
+# Milestone 3 comparison run: console log stays local (images, logs and features are versioned)
+/results/milestone03_comparison/run.log
