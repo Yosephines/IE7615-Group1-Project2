@@ -4,6 +4,13 @@ Text-to-image generation with a Transformer text encoder and Stable Diffusion.
 
 ## Start here
 
+- **Milestone 4 (presentation and demo):** Open the [slides](presentation/index.html) in a browser (← → to move, N for speaker notes; PDF copy: [`presentation/slides.pdf`](presentation/slides.pdf)) and run the [live demo notebook](notebooks/12_live_demo.ipynb).
+
+| Milestone 4 deliverable | File | Owner |
+| --- | --- | --- |
+| Presentation slides (HTML, offline; PDF copy) | [`presentation/index.html`](presentation/index.html), [`presentation/slides.pdf`](presentation/slides.pdf) | Murat Akca |
+| Live demo notebook and saved demo images | [`notebooks/12_live_demo.ipynb`](notebooks/12_live_demo.ipynb), [`results/demo/`](results/demo/) | Murat Akca |
+
 - **Milestone 3:** Read the [Milestone 3 draft final report](reports/milestone03_report.pdf). It answers *how good is the pipeline, numerically?* and *where does it succeed and fail, and why?* on 100 held-out evaluation captions, with FID/KID/IS, prompt-to-image alignment, a parameter-sensitivity study and a comparison of five pipeline variants.
 
 | Milestone 3 deliverable | File | Owner |
@@ -78,6 +85,17 @@ python project/scripts/comparative_evaluation.py analyze     # every table and f
 
 The generated images, logs and features are committed, so `analyze`, notebook 11 and the tests run without generating again.
 
+**Inference and the Milestone 4 demo.** No model is trained in this project: all weights are frozen, and inference uses Stable Diffusion v1.5 at a pinned revision. With the same environment as notebook 11:
+
+```sh
+python project/scripts/demo.py generate "A red fox sitting on a wooden bench in a snowy park"   # one image, chosen setting
+python project/scripts/demo.py generate "..." --seed 7 --steps 10 --guidance 7.5 --weight 1.0  # 10-step preview, text weight a
+python project/scripts/demo.py prepare   # regenerates the 17 saved demo images in results/demo/ (about 3 minutes, Apple M1 Max)
+python presentation/make_assets.py       # copies the slide images from results/ into presentation/assets/
+```
+
+The first run downloads the model weights (about 2.6 GB) into `data/raw/huggingface/`; afterwards the demo runs offline. [Notebook 12](notebooks/12_live_demo.ipynb) runs the same scenes live and falls back to the saved images in `results/demo/` if the model cannot be loaded. The slides need only a browser; to rebuild the PDF copy, open `presentation/index.html?print` in Chrome and print to PDF.
+
 ## Reproduce the reported numbers
 
 | Result | How to rerun | Compare with |
@@ -94,6 +112,7 @@ The generated images, logs and features are committed, so `analyze`, notebook 11
 | Sensitivity study: 1,600 images, 10 settings | Run [notebook 10](notebooks/10_parameter_sensitivity.ipynb) on a CUDA GPU | [`results/milestone03_sensitivity/summary.csv`](results/milestone03_sensitivity/summary.csv) |
 | Comparison of five variants, real-vs-real FID, prompt groups | `python project/scripts/comparative_evaluation.py analyze`, or run [notebook 11](notebooks/11_comparative_evaluation.ipynb) | [`results/milestone03_comparison/metrics.csv`](results/milestone03_comparison/metrics.csv) |
 | Every Milestone 3 number in the draft report | `python -m pytest tests` | [`tests/test_milestone3.py`](tests/test_milestone3.py) |
+| Demo images: 17 shots (new prompts, fixed seeds) | `python project/scripts/demo.py prepare`, or run [notebook 12](notebooks/12_live_demo.ipynb) | [`results/demo/samples.csv`](results/demo/samples.csv), [`tests/test_demo.py`](tests/test_demo.py) |
 | Milestone 3 report PDF | `sh reports/build_reports.sh milestone03_report` | [`reports/milestone03_report.pdf`](reports/milestone03_report.pdf) |
 | Milestone 2 report PDFs | `python reports/src/make_milestone02_figures.py` then `sh reports/build_reports.sh milestone02_report milestone02_samples_gallery milestone02_logs_summary` | [`reports/`](reports/) |
 | Milestone 1 report PDFs | `python reports/src/make_baseline_gallery.py` then `sh reports/build_reports.sh` (macOS; needs pandoc and Google Chrome) | [`reports/`](reports/) |
@@ -105,11 +124,12 @@ Images generated on different GPUs or library versions can differ from the commi
 | Folder | Contents |
 | --- | --- |
 | `data/` | Dataset manifest (one row per pair with caption, split, source and license) and the 16 fixed baseline prompts |
-| `notebooks/` | Milestone 1 notebooks (01–03: dataset, CLIP embeddings, baseline generation), Milestone 2 notebooks (04–07: baseline conditional generation, integration, guidance scale, samplers and noise schedules) and Milestone 3 notebooks (08–11: FID/IS, qualitative alignment, parameter sensitivity, comparative evaluation) |
-| `project/` | Dataset preparation and checking scripts, caption choices, split assignments and review records; `project/scripts/noise_schedule_experiment.py` and its figure script for Milestone 2; `project/scripts/comparative_evaluation.py`, `comparison_metrics.py` and `comparison_figures.py` for Milestone 3 |
+| `notebooks/` | Milestone 1 notebooks (01–03: dataset, CLIP embeddings, baseline generation), Milestone 2 notebooks (04–07: baseline conditional generation, integration, guidance scale, samplers and noise schedules) Milestone 3 notebooks (08–11: FID/IS, qualitative alignment, parameter sensitivity, comparative evaluation) and the Milestone 4 live demo (12) |
+| `project/` | Dataset preparation and checking scripts, caption choices, split assignments and review records; `project/scripts/noise_schedule_experiment.py` and its figure script for Milestone 2; `project/scripts/comparative_evaluation.py`, `comparison_metrics.py` and `comparison_figures.py` for Milestone 3; `project/scripts/demo.py` for the Milestone 4 demo |
+| `presentation/` | Milestone 4 slides: `index.html` (offline HTML deck with speaker notes), `slides.pdf`, the slide images in `assets/` and `make_assets.py` |
 | `reports/` | Milestone 1, 2 and 3 PDFs, the baseline comparison sheet and gallery, and the report sources and build script in `reports/src/` |
-| `results/` | Milestone 2 logs and images: integration run (top level), `guidance_scale/` and `noise_schedule/` (per-image metrics, per-step diagnostics, summaries, figures and per-prompt galleries); Milestone 3 evaluation: `milestone03_quantitative_results/`, `milestone03_qualitative/`, `milestone03_sensitivity/` and `milestone03_comparison/` (images, prompts, seeds, hashes, features, metrics and figures) |
-| `tests/` | Checks that the Milestone 2 and 3 logs are complete and consistent and that the reported numbers follow from them |
+| `results/` | Milestone 2 logs and images: integration run (top level), `guidance_scale/` and `noise_schedule/` (per-image metrics, per-step diagnostics, summaries, figures and per-prompt galleries); Milestone 3 evaluation: `milestone03_quantitative_results/`, `milestone03_qualitative/`, `milestone03_sensitivity/` and `milestone03_comparison/` (images, prompts, seeds, hashes, features, metrics and figures); Milestone 4 demo images and their log in `demo/` |
+| `tests/` | Checks that the Milestone 2 and 3 logs are complete and consistent, that the reported numbers follow from them, and that the saved demo images match their log |
 
 ## Milestone 1 results
 

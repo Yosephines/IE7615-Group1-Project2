@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Text-to-Image Generation Using Transformer and Diffusion Models · IE 7615 Group 1</title>
+<style>
+:root {
+  --bg: #0e1116; --surface: #161b23; --surface2: #1d2430; --line: #2a3340;
+  --ink: #eef2f6; --ink2: #c4ccd5; --muted: #8d98a5;
+  --amber: #f3b23f; --teal: #4fc3b4; --rose: #ec6f6a; --slate: #7f8ea3;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --mono: "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #07090c; color: var(--ink); font-family: var(--sans); overflow: hidden; }
+#deck { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; transform-origin: center center; }
+.slide { position: absolute; inset: 0; background: var(--bg); padding: 52px 72px 60px; display: none; flex-direction: column; overflow: hidden; }
+.slide.active { display: flex; }
+.body { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-bottom: 18px; min-height: 0; }
+.slide::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(1200px 500px at 100% 0%, rgba(243,178,63,.06), transparent 60%); }
+
+/* type */
+.kicker { font: 600 13px/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--amber); margin: 0 0 14px; }
+h1 { font: 600 54px/1.08 var(--serif); margin: 0 0 18px; letter-spacing: -.01em; }
+h2 { font: 600 38px/1.12 var(--serif); margin: 0 0 22px; letter-spacing: -.005em; }
+h3 { font: 600 19px/1.25 var(--sans); margin: 0 0 8px; color: var(--ink); }
+p, li { font-size: 19px; line-height: 1.45; color: var(--ink2); }
+p { margin: 0 0 12px; }
+ul { margin: 0; padding-left: 22px; }
+li { margin: 0 0 8px; }
+b, strong { color: var(--ink); }
+.muted { color: var(--muted); }
+.small { font-size: 15px; }
+.tiny { font-size: 13px; color: var(--muted); }
+.mono { font-family: var(--mono); }
+.hl { color: var(--amber); }
+.ok { color: var(--teal); }
+.bad { color: var(--rose); }
+
+/* footer: credit and source */
+.foot { position: absolute; left: 72px; right: 72px; bottom: 22px; display: flex; justify-content: space-between; align-items: center;
+  font-size: 12.5px; color: var(--muted); }
+.owner { display: inline-flex; gap: 8px; align-items: center; }
+.owner::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
+.src { font-family: var(--mono); font-size: 11.5px; }
+
+/* layout helpers */
+.row { display: flex; gap: 28px; }
+.col { flex: 1; min-width: 0; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px; }
+.card p, .card li { font-size: 17px; }
+.num { font: 600 15px/1 var(--mono); color: var(--amber); margin-bottom: 12px; }
+.stat { font: 600 46px/1 var(--serif); color: var(--ink); margin: 2px 0 8px; }
+.stat small { font: 500 17px var(--sans); color: var(--muted); margin-left: 6px; }
+.pill { display: inline-block; padding: 4px 11px; border-radius: 999px; font-size: 13px; font-weight: 600; border: 1px solid var(--line); color: var(--ink2); background: var(--surface2); }
+.pill.amber { border-color: rgba(243,178,63,.5); color: var(--amber); }
+.pill.rose { border-color: rgba(236,111,106,.5); color: var(--rose); }
+.pill.teal { border-color: rgba(79,195,180,.5); color: var(--teal); }
+
+/* images */
+figure { margin: 0; }
+.img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; display: block; background: var(--surface); }
+figcaption { font-size: 14px; line-height: 1.35; color: var(--ink2); margin-top: 8px; }
+figcaption b { font-size: 14px; }
+figcaption .tiny { display: block; margin-top: 2px; }
+
+/* title slide */
+.title-wrap { display: grid; grid-template-columns: 1.15fr 1fr; gap: 48px; height: 100%; align-items: center; }
+.mosaic { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; transform: rotate(-2deg); }
+.mosaic img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; }
+.mosaic img:nth-child(2n) { transform: translateY(18px); }
+.names { font-size: 20px; color: var(--ink); margin: 26px 0 6px; line-height: 1.6; }
+
+/* pipeline */
+.flow { display: flex; align-items: stretch; gap: 0; margin: 8px 0 26px; }
+.stage { flex: 1; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 16px; position: relative; }
+.stage h3 { font-size: 16px; margin-bottom: 6px; }
+.stage p { font-size: 14.5px; margin: 0; line-height: 1.4; }
+.stage.ours { background: rgba(243,178,63,.09); border-color: rgba(243,178,63,.55); }
+.arrow { width: 30px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 22px; }
+.eq { font: 500 21px/1.3 var(--serif); color: var(--amber); margin: 8px 0 4px; white-space: nowrap; }
+
+/* split bar */
+.split { display: flex; height: 54px; border-radius: 10px; overflow: hidden; margin: 10px 0 10px; gap: 3px; }
+.split div { display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 16px; color: #0e1116; }
+
+/* bars */
+.bars { margin-top: 6px; }
+.bar-row { display: grid; grid-template-columns: 90px 1fr 170px; align-items: center; gap: 12px; margin: 9px 0; font-size: 15px; color: var(--ink2); }
+.bar { height: 22px; border-radius: 0 4px 4px 0; background: var(--slate); }
+.bar.hl { background: var(--amber); }
+
+/* tables */
+table { width: 100%; border-collapse: collapse; font-size: 16px; }
+th, td { padding: 9px 10px; text-align: right; border-bottom: 1px solid var(--line); color: var(--ink2); }
+th { font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+th:first-child, td:first-child { text-align: left; }
+tr.chosen td { color: var(--ink); background: rgba(243,178,63,.08); }
+tr.chosen td:first-child { box-shadow: inset 3px 0 0 var(--amber); }
+td .best { color: var(--teal); font-weight: 600; }
+
+/* strip chart */
+#fidchart text { font-family: var(--sans); }
+
+/* notes, ui */
+.notes { display: none; }
+body.show-notes .notes { display: block; position: absolute; left: 0; right: 0; bottom: 0; max-height: 46%; overflow: auto; z-index: 5;
+  background: rgba(7,9,12,.96); border-top: 2px solid var(--amber); padding: 18px 72px 26px; font-size: 17px; line-height: 1.5; color: var(--ink2); }
+body.show-notes .notes::before { content: "Speaker notes"; display: block; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--amber); margin-bottom: 6px; }
+#ui { position: fixed; right: 16px; top: 10px; font: 12px var(--sans); color: #5b6573; z-index: 10; user-select: none; }
+#progress { position: fixed; left: 0; bottom: 0; height: 3px; background: var(--amber); transition: width .25s; z-index: 10; }
+body.overview { overflow: auto; }
+body.overview #deck { position: static; transform: none !important; width: auto; height: auto; display: grid; grid-template-columns: repeat(4, 320px); gap: 16px; padding: 24px; justify-content: center; }
+body.overview .slide { display: flex; position: relative; width: 1280px; height: 720px; transform: scale(.25); transform-origin: 0 0; margin: 0 -960px -540px 0; cursor: pointer; outline: 4px solid transparent; }
+body.overview .slide.active { outline-color: var(--amber); }
+
+/* build-in */
+@media (prefers-reduced-motion: no-preference) {
+  .slide.active .in { animation: rise .5s both; }
+  .slide.active .in:nth-child(2) { animation-delay: .06s; } .slide.active .in:nth-child(3) { animation-delay: .12s; }
+  .slide.active .in:nth-child(4) { animation-delay: .18s; } .slide.active .in:nth-child(5) { animation-delay: .24s; }
+  .slide.active .in:nth-child(6) { animation-delay: .30s; }
+}
+body.static .slide .in { animation: none !important; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* print: one slide per page, for "Save as PDF" in Chrome */
+@media print {
+  @page { size: 1280px 720px; margin: 0; }
+  html, body { overflow: visible; height: auto; background: var(--bg); }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #deck { position: static; transform: none !important; width: 1280px; height: auto; }
+  .slide { display: flex !important; position: relative; width: 1280px; height: 720px; break-after: page; }
+  .slide .in { animation: none !important; }
+  .notes, #ui, #progress { display: none !important; }
+}
+</style>
+</head>
+<body>
+<div id="deck">
+
+<!-- 1 · Title -->
+<section class="slide" data-title="Title">
+  <div class="title-wrap">
+    <div>
+      <p class="kicker">IE 7615 · Deep Learning for AI · Generative Project · Group 1</p>
+      <h1>Text-to-Image Generation Using Transformer and Diffusion Models</h1>
+      <p style="font-size:21px">A frozen CLIP text Transformer conditions Stable Diffusion v1.5. We made the conditioning path explicit, tuned it on validation captions and tested where it fails.</p>
+      <p class="names">Yosephine Tong · Aditi Rao · Murat Akca · Dario Garza</p>
+      <p class="tiny">Every image in this deck was generated by our pipeline. Repository: github.com/Yosephines/IE7615-Group1-Project2</p>
+    </div>
+    <div class="mosaic">
+      <img src="assets/eval_e090.jpg" alt="Generated: a white and blue bus on a cobblestone road">
+      <img src="assets/demo_lighthouse_w1.jpg" alt="Generated: a lighthouse on a rocky cliff at sunset">
+      <img src="assets/variant_dpmpp_25_e096.jpg" alt="Generated: a small kitten in a blue hat on a table">
+      <img src="assets/demo_ramen_g7.5.jpg" alt="Generated: bowls of ramen with chopsticks">
+      <img src="assets/demo_fox_seed2029.jpg" alt="Generated: a red fox on a bench in the snow">
+      <img src="assets/eval_e007.jpg" alt="Generated: three fire hydrants in front of a building">
+    </div>
+  </div>
+  <aside class="notes">Welcome. Our project connects a pretrained Transformer text encoder to a diffusion image generator. We kept all weights frozen. Our work is the explicit conditioning path, the experiments that chose its settings, and a careful evaluation. Every picture in these slides was generated by our pipeline; none is a real photo.</aside>
+</section>
+
+<!-- 2 · Questions -->
+<section class="slide" data-title="Questions">
+  <p class="kicker">Goal</p>
+  <h2>Three questions</h2>
+  <div class="grid3">
+    <div class="card in"><div class="num">01 · Integrate</div><h3>Can we pass the text Transformer's signal to the image model ourselves, without changing its output?</h3><p class="small muted">Milestone 2</p></div>
+    <div class="card in"><div class="num">02 · Control</div><h3>How do guidance, sampler, number of steps and noise schedule change alignment, variety and speed?</h3><p class="small muted">Milestones 2 and 3, validation captions only</p></div>
+    <div class="card in"><div class="num">03 · Evaluate</div><h3>Which failures remain, and which of them do the automatic metrics actually see?</h3><p class="small muted">Milestone 3, held-out captions, used once</p></div>
+  </div>
+  <div class="card in" style="margin-top:26px; display:flex; gap:22px; align-items:center">
+    <span class="pill amber">Scope</span>
+    <p style="margin:0">All model weights stay <b>frozen</b>: no training. Our contribution is the explicit conditioning path and a controlled, reproducible evaluation on 512 × 512 images.</p>
+  </div>
+  <div class="foot"><span class="owner">Group 1</span><span class="src">reports/milestone01_proposal.pdf</span></div>
+  <aside class="notes">We asked three questions. First, can we expose the text conditioning and still get exactly the standard pipeline's images? Second, how do the inference settings trade alignment, variety and speed? Third, what still goes wrong, and do the metrics notice? We did not train anything; everything is inference with frozen weights.</aside>
+</section>
+
+<!-- 3 · Dataset -->
+<section class="slide" data-title="Dataset">
+  <p class="kicker">Data</p>
+  <h2>1,000 licensed COCO image–caption pairs</h2>
+  <div class="row">
+    <div class="col">
+      <div class="grid2">
+        <div class="card in"><div class="stat">1,000</div><p class="small">pairs from COCO 2017, covering <b>all 80</b> object categories</p></div>
+        <div class="card in"><div class="stat">668 <small>+ 332</small></div><p class="small">CC BY 2.0 and CC BY-SA 2.0 images; source and license kept for each</p></div>
+        <div class="card in"><div class="stat">133</div><p class="small">captions revised after visual review, including <b>20</b> factual corrections</p></div>
+        <div class="card in"><div class="stat">512²</div><p class="small">EXIF fix, RGB, duplicate checks, gray padding to a square; hashes in the manifest</p></div>
+      </div>
+    </div>
+    <div class="col in">
+      <h3>Image-disjoint splits</h3>
+      <div class="split">
+        <div style="flex:8; background:var(--slate)">800 development</div>
+        <div style="flex:1.6; background:var(--teal)">100 val.</div>
+        <div style="flex:1.6; background:var(--amber)">100 eval.</div>
+      </div>
+      <p class="small" style="margin-top:18px"><span class="ok">●</span> <b>Validation</b>: every setting was chosen here.</p>
+      <p class="small"><span class="hl">●</span> <b>Evaluation</b>: used once, at the end, for the final numbers.</p>
+      <p class="small muted">16 evaluation captions were looked at in the Milestone 1 baseline, with the default model only. We report this, and no setting was chosen from them.</p>
+    </div>
+  </div>
+  <div class="foot"><span class="owner">Dataset preparation · Yosephine Tong</span><span class="src">data/manifest.csv · notebooks/01_dataset_preparation.ipynb</span></div>
+  <aside class="notes">Yosephine built the dataset: 1,000 COCO pairs with permissive licenses, all 80 categories, reviewed captions and recorded hashes. The split rule matters for honesty: we tuned only on validation captions and touched the evaluation captions once at the end.</aside>
+</section>
+
+<!-- 4 · Pipeline -->
+<section class="slide" data-title="Pipeline">
+  <p class="kicker">Method</p>
+  <h2>The pipeline, with the conditioning made explicit</h2>
+  <div class="flow in">
+    <div class="stage"><h3>Caption</h3><p>"A lighthouse on a rocky cliff at sunset"</p></div>
+    <div class="arrow">→</div>
+    <div class="stage"><h3>CLIP ViT-L/14 text Transformer</h3><p>frozen; 77 token states × 768</p></div>
+    <div class="arrow">→</div>
+    <div class="stage ours" style="flex:1.45"><h3 class="hl">Our conditioning control</h3><div class="eq">h<sub>α</sub> = h<sub>∅</sub> + α (h<sub>c</sub> − h<sub>∅</sub>)</div><p>caption states mixed with the empty prompt's</p></div>
+    <div class="arrow">→</div>
+    <div class="stage"><h3>U-Net + DPM-Solver++ 2M</h3><p>cross-attention; guidance s; noise from a fixed CPU seed</p></div>
+    <div class="arrow">→</div>
+    <div class="stage"><h3>VAE + safety checker</h3><p>512 × 512 image; settings and hashes logged</p></div>
+  </div>
+  <div class="grid3">
+    <div class="card in"><div class="stat">20 / 20</div><p class="small">checks at α = 1 are <b>pixel-identical</b> to the standard pipeline call</p></div>
+    <div class="card in"><div class="stat">4.3 <small>s / image</small></div><p class="small">on a Tesla T4, 3,258 MiB peak GPU memory (48 integration runs)</p></div>
+    <div class="card in"><h3>Two different knobs</h3><p class="small"><b class="hl">α</b> scales the text signal <i>before</i> the U-Net. <b>Guidance s</b> mixes the noise predictions with and without the caption <i>inside</i> each step.</p></div>
+  </div>
+  <div class="foot"><span class="owner">Text-encoder integration · Dario Garza</span><span class="src">notebooks/05_text_encoder_integration.ipynb · results/compatibility_checks.csv</span></div>
+  <aside class="notes">Dario built the integration. We encode the caption with the frozen CLIP text Transformer and pass the token states to the U-Net ourselves. The alpha weight blends the caption with the empty prompt. At alpha one, all twenty checks matched the standard pipeline pixel for pixel. Alpha is different from guidance: alpha changes the text input, guidance changes how strongly each denoising step follows it.</aside>
+</section>
+
+<!-- 5 · Validation experiments -->
+<section class="slide" data-title="Validation">
+  <p class="kicker">Choosing settings on validation captions</p>
+  <h2>More compute stops helping early</h2>
+  <div class="row">
+    <div class="col" style="flex:1.05">
+      <div class="card in" style="margin-bottom:14px"><h3>Guidance scale <span class="tiny">· 1,044 images</span></h3><p class="small">CLIP 0.313 → 0.315 → 0.316 at guidance 5, 7.5, 15. The intervals do not separate 7.5 from 15. <span class="muted">Yosephine Tong</span></p></div>
+      <div class="card in" style="margin-bottom:14px"><h3>Samplers and noise schedule <span class="tiny">· 816 images, 17 settings</span></h3><p class="small">DDIM, PNDM and DPM-Solver++ agree at 25+ steps. DDPM fails at 10 steps. Changing the trained beta schedule hurts. <span class="muted">Murat Akca</span></p></div>
+      <div class="card in"><h3>Sensitivity study <span class="tiny">· 1,600 images</span></h3><p class="small">Sampler × steps × guidance, 16 captions × 10 seeds. DPM-Solver++ keeps more variety between seeds than DDIM. <span class="muted">Yosephine Tong</span></p></div>
+    </div>
+    <div class="col in">
+      <h3>DPM-Solver++ 2M, guidance 7.5 <span class="tiny">· RTX 3060</span></h3>
+      <div class="bars">
+        <div class="bar-row"><span>10 steps</span><div class="bar hl" style="width:23%"></div><span>1.32 s · CLIP 0.322</span></div>
+        <div class="bar-row"><span>25 steps</span><div class="bar" style="width:51.6%"></div><span>2.97 s · CLIP 0.322</span></div>
+        <div class="bar-row"><span>50 steps</span><div class="bar" style="width:100%"></div><span>5.75 s · CLIP 0.320</span></div>
+      </div>
+      <p class="tiny" style="margin:4px 0 22px">Seconds per image; mean CLIP over 160 images per setting.</p>
+      <div class="card" style="border-color:rgba(243,178,63,.5)">
+        <p class="small" style="margin:0 0 6px"><span class="pill amber">Chosen</span>&nbsp; DPM-Solver++ 2M · 25 steps · guidance 7.5</p>
+        <p class="small" style="margin:0"><span class="pill">Preview</span>&nbsp; 10 steps: same alignment, <b>56% less time</b></p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span class="owner">Experiments · Yosephine Tong, Murat Akca</span><span class="src">results/guidance_scale · results/noise_schedule · results/milestone03_sensitivity/summary.csv</span></div>
+  <aside class="notes">All of these experiments used validation captions. Stronger guidance than 7.5 did not improve alignment. At 25 or more steps the modern samplers agree. And in Yosephine's sensitivity study, ten DPM-Solver steps gave the same alignment as 25 in less than half the time, while 50 steps were slightly worse. So we chose DPM-Solver++ at 25 steps for final images and 10 steps for previews.</aside>
+</section>
+
+<!-- 6 · Final evaluation -->
+<section class="slide" data-title="Final evaluation">
+  <p class="kicker">Held-out evaluation · 100 captions · one seed each · Tesla T4</p>
+  <h2>Final numbers with the chosen setting</h2>
+  <div class="grid2" style="grid-template-columns: repeat(4, 1fr); gap:18px">
+    <div class="card in"><p class="small muted">FID ↓</p><div class="stat">195.9</div><p class="small">against the 100 real evaluation photos</p></div>
+    <div class="card in"><p class="small muted">Inception Score ↑</p><div class="stat">9.25</div><p class="small">± 0.54 across splits; real photos 9.88 ± 0.83</p></div>
+    <div class="card in"><p class="small muted">CLIP alignment ↑</p><div class="stat">0.314</div><p class="small">mean cosine, range 0.230–0.380 <span class="muted">(Aditi Rao)</span></p></div>
+    <div class="card in"><p class="small muted">Safety checker</p><div class="stat">0 <small>/ 100</small></div><p class="small">images blocked</p></div>
+  </div>
+  <div class="card in" style="margin-top:26px">
+    <h3>Is FID 196 good or bad?</h3>
+    <p style="margin:0">On its own the number says little. With only 100 images, a covariance of 2,048 features has rank 99 at most. The next slide gives the yardstick.</p>
+  </div>
+  <div class="foot"><span class="owner">Quantitative evaluation · Dario Garza</span><span class="src">notebooks/08_quantitative_evaluation.ipynb · results/milestone03_quantitative_results/metrics.csv</span></div>
+  <aside class="notes">Dario ran the final evaluation once on the 100 held-out captions: FID 196, Inception Score 9.25 against 9.88 for the real photos, and mean CLIP alignment of 0.314 from Aditi's analysis. No image was blocked. The question is what an FID of 196 means at this sample size.</aside>
+</section>
+
+<!-- 7 · FID yardstick -->
+<section class="slide" data-title="FID yardstick">
+  <p class="kicker">Reading the metrics</p>
+  <h2>With 100 images, FID needs a yardstick</h2>
+  <div class="row">
+    <div class="col" style="flex:1.35">
+      <svg id="fidchart" viewBox="0 0 680 300" style="width:100%; height:auto; display:block" role="img" aria-label="FID of real and generated image sets against nine other sets of 100 real photos"></svg>
+      <p class="tiny">Each dot: FID against one of nine other sets of 100 real COCO photos (validation set and eight development sets). Lines: means.</p>
+    </div>
+    <div class="col">
+      <div class="card in" style="margin-bottom:14px"><p class="small" style="margin:0"><b>Real vs real is already 198–211.</b> Two sets of 100 real photos differ by about as much as our images do, so at this size FID mostly measures the sample size.</p></div>
+      <div class="card in" style="margin-bottom:14px"><p class="small" style="margin:0"><b>Like for like, the order is stable.</b> Real photos 204 &lt; chosen 217 &lt; baseline 222, in <b>9 of 9</b> reference sets.</p></div>
+      <div class="card in"><p class="small" style="margin:0"><b>KID separates real from generated:</b> about 0 for real vs real, 6.0 × 10⁻³ for ours. With centre-cropped instead of gray-padded reference photos it is 1.8, and the ranking of the variants stays the same.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span class="owner">Comparative evaluation · Murat Akca</span><span class="src">results/milestone03_comparison/fid_floor_real_vs_real.csv · preprocessing_check.csv</span></div>
+  <aside class="notes">To read FID at this size, we computed it between real photo sets. Two sets of 100 real COCO photos already give 198 to 211. Our 196 is low only because it is measured against photos of the same captions. Against other real photos, real images score 204, our chosen setting 217 and the baseline 222, in the same order every time. KID is unbiased at small sizes and does separate generated from real images. The preprocessing of the reference photos changes the absolute KID, but not the ranking.</aside>
+</section>
+
+<!-- 8 · Five variants -->
+<section class="slide" data-title="Five variants">
+  <p class="kicker">Same 100 captions · same seeds · Apple M1 Max</p>
+  <h2>Five versions of the pipeline</h2>
+  <div class="row">
+    <div class="col" style="flex:1.45">
+      <table class="in">
+        <tr><th>Variant</th><th>FID ↓</th><th>KID ×10³ ↓</th><th>IS ↑</th><th>CLIP ↑</th><th>s / image</th></tr>
+        <tr><td>PNDM 25 <span class="tiny">baseline</span></td><td>202.6</td><td>7.8</td><td>9.55</td><td>0.313</td><td>11.2</td></tr>
+        <tr class="chosen"><td>DPM++ 25 <span class="tiny">chosen</span></td><td><span class="best">196.5</span></td><td>6.0</td><td>9.43</td><td><span class="best">0.315</span></td><td>10.6</td></tr>
+        <tr><td>DPM++ 10 <span class="tiny">preview</span></td><td>201.8</td><td>7.3</td><td><span class="best">9.86</span></td><td>0.311</td><td><span class="best">4.4</span></td></tr>
+        <tr><td>Guidance 3</td><td>200.1</td><td><span class="best">4.5</span></td><td>9.37</td><td>0.307</td><td>10.8</td></tr>
+        <tr><td>Guidance 1</td><td class="bad">236.2</td><td class="bad">14.9</td><td class="bad">7.91</td><td class="bad">0.264</td><td>5.8</td></tr>
+      </table>
+      <ul class="small in" style="margin-top:16px">
+        <li><b>Chosen vs baseline:</b> FID −6.1 (95% interval −15.9 to +2.7), CLIP +0.001. At least as good, not proven better.</li>
+        <li><b>Preview:</b> no detected alignment loss at <b>2.5×</b> the speed.</li>
+        <li><b>Guidance 3</b> looks most like real photos but follows the caption less (CLIP −0.006).</li>
+      </ul>
+    </div>
+    <div class="col in">
+      <h3 class="small" style="font-size:15px">"A small kitten standing in a blue hat on top of a table."</h3>
+      <div class="grid2" style="gap:8px; grid-template-columns: repeat(3,1fr)">
+        <figure><img class="img" src="assets/variant_pndm_25_e096.jpg" alt="PNDM 25 steps"><figcaption class="tiny">PNDM 25</figcaption></figure>
+        <figure><img class="img" src="assets/variant_dpmpp_25_e096.jpg" alt="DPM++ 25 steps"><figcaption class="tiny hl">DPM++ 25</figcaption></figure>
+        <figure><img class="img" src="assets/variant_dpmpp_10_e096.jpg" alt="DPM++ 10 steps"><figcaption class="tiny">DPM++ 10</figcaption></figure>
+        <figure><img class="img" src="assets/variant_dpmpp_25_g3_e096.jpg" alt="Guidance 3"><figcaption class="tiny">Guidance 3</figcaption></figure>
+        <figure><img class="img" src="assets/variant_dpmpp_25_g1_e096.jpg" alt="Guidance 1"><figcaption class="tiny">Guidance 1</figcaption></figure>
+      </div>
+      <p class="tiny" style="margin-top:8px">Same seed (10096) in every variant.</p>
+    </div>
+  </div>
+  <div class="foot"><span class="owner">Comparative evaluation · Murat Akca</span><span class="src">notebooks/11_comparative_evaluation.ipynb · results/milestone03_comparison/metrics.csv</span></div>
+  <aside class="notes">We generated the same 100 captions with five variants. The chosen setting has the best FID and CLIP, but with 100 images the difference from the baseline is not significant on its own. The ten-step preview keeps the quality at two and a half times the speed. Guidance three gives the most photo-like images but follows the caption less, and without guidance everything gets clearly worse: look at the kitten, which loses its hat and the table.</aside>
+</section>
+
+<!-- 9 · Qualitative -->
+<section class="slide" data-title="Qualitative">
+  <p class="kicker">Human review · final gallery</p>
+  <h2>Objects are right; structure often is not</h2>
+  <div class="grid3" style="grid-template-columns: repeat(6, 1fr); gap:14px">
+    <figure class="in"><img class="img" src="assets/eval_e090.jpg" alt="Generated bus"><figcaption><span class="pill teal">success</span><br>"A white and blue buss driving on a cobblestone road." <span class="tiny">CLIP 0.379</span></figcaption></figure>
+    <figure class="in"><img class="img" src="assets/eval_e007.jpg" alt="Generated hydrants"><figcaption><span class="pill teal">success</span><br>"Three fire hydrants in front of a huge building." <span class="tiny">CLIP 0.364 · count right</span></figcaption></figure>
+    <figure class="in"><img class="img" src="assets/eval_e100.jpg" alt="Generated surfer"><figcaption><span class="pill">partial</span><br>"A man riding a wave on top of a yellow board." <span class="tiny">CLIP 0.310 · surfer off the board</span></figcaption></figure>
+    <figure class="in"><img class="img" src="assets/eval_e034.jpg" alt="Generated hot dogs"><figcaption><span class="pill rose">count</span><br>"Two cooked hot dogs on a plate with parsley." <span class="tiny">CLIP 0.290 · four items</span></figcaption></figure>
+    <figure class="in"><img class="img" src="assets/eval_e044.jpg" alt="Generated traffic light"><figcaption><span class="pill rose">high score, wrong</span><br>"A traffic light over a street with a sign that reads K." <span class="tiny">CLIP 0.370 · K is in the light</span></figcaption></figure>
+    <figure class="in"><img class="img" src="assets/eval_e056.jpg" alt="Generated kitchen"><figcaption><span class="pill amber">low score, right</span><br>"A kitchen area with a stove, sink and microwave." <span class="tiny">CLIP 0.269 · all three present</span></figcaption></figure>
+  </div>
+  <p class="small" style="margin-top:18px">15 images reviewed by eye for objects, attributes, relations, counts, context and coherence; the final gallery has <b>24 labeled examples</b> (successes, partial successes, failures, edge cases). All: DPM-Solver++ 2M, 25 steps, guidance 7.5, seed = 10000 + caption number.</p>
+  <div class="foot"><span class="owner">Qualitative evaluation and gallery · Aditi Rao</span><span class="src">notebooks/09_qualitative_evaluation.ipynb · results/milestone03_qualitative</span></div>
+  <aside class="notes">Aditi reviewed the images by eye and curated the final gallery. Single objects and scenes work well. Counts, relations and text fail: four hot dogs instead of two, a surfer next to the board instead of on it, the letter K inside the traffic light. And the CLIP score does not track this: the wrong traffic light scores high, the correct kitchen scores low.</aside>
+</section>
+
+<!-- 10 · Metrics miss structure -->
+<section class="slide" data-title="Metric blind spots">
+  <p class="kicker">What the numbers cannot see</p>
+  <h2>CLIP rewards literal pictures, not correct ones</h2>
+  <div class="row">
+    <div class="col">
+      <h3>Mean CLIP alignment, same 100 captions</h3>
+      <div class="bars" style="margin-bottom:8px">
+        <div class="bar-row" style="grid-template-columns:150px 1fr 60px"><span>Our images</span><div class="bar hl" style="width:100%"></div><span>0.315</span></div>
+        <div class="bar-row" style="grid-template-columns:150px 1fr 60px"><span>Real COCO photos</span><div class="bar" style="width:92.1%"></div><span>0.290</span></div>
+      </div>
+      <p class="tiny" style="margin-bottom:22px">Bars start at 0. Generated images score higher for 72% of captions.</p>
+      <ul>
+        <li>The generator draws exactly what the caption names, so it beats real photos on CLIP.</li>
+        <li>Captions with numbers or spatial words do <b>not</b> score lower, even though that is where the errors are.</li>
+        <li>FID and KID compare feature distributions; the Inception Score ignores the caption completely.</li>
+      </ul>
+    </div>
+    <div class="col" style="flex:.8">
+      <div class="card in">
+        <h3>So the evaluation uses three views</h3>
+        <p class="small"><b>Distribution:</b> FID, KID, IS, with real-vs-real yardsticks.</p>
+        <p class="small"><b>Alignment:</b> CLIP with paired intervals over captions.</p>
+        <p class="small" style="margin:0"><b>People:</b> review by eye of counts, relations and text.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span class="owner">Qualitative and comparative evaluation · Aditi Rao, Murat Akca</span><span class="src">results/milestone03_comparison/metrics.csv · category_alignment.csv</span></div>
+  <aside class="notes">Here is the main lesson about metrics. Our generated images score higher on CLIP than the real photos of the same captions. That does not mean they are better: the model draws literally what the caption names, while a real photo contains much more. CLIP does not penalize counting or relation errors. That is why we combine distribution metrics, alignment scores and human review.</aside>
+</section>
+
+<!-- 11 · Demo: controls -->
+<section class="slide" data-title="Live demo">
+  <p class="kicker">Live demo · new prompts · laptop GPU · offline</p>
+  <h2>Our controls, on prompts the model has never seen from us</h2>
+  <div class="row" style="gap:36px">
+    <div class="col">
+      <h3>Text weight α · "A lighthouse on a rocky cliff at sunset"</h3>
+      <div class="grid3" style="gap:10px">
+        <figure class="in"><img class="img" src="assets/demo_lighthouse_w0.jpg" alt="alpha 0"><figcaption>α = 0 <span class="tiny">caption ignored</span></figcaption></figure>
+        <figure class="in"><img class="img" src="assets/demo_lighthouse_w0.5.jpg" alt="alpha 0.5"><figcaption>α = 0.5 <span class="tiny">coast, no lighthouse</span></figcaption></figure>
+        <figure class="in"><img class="img" src="assets/demo_lighthouse_w1.jpg" alt="alpha 1"><figcaption class="hl">α = 1 <span class="tiny">lighthouse appears</span></figcaption></figure>
+      </div>
+    </div>
+    <div class="col">
+      <h3>Seed · "A red fox sitting on a wooden bench in a snowy park"</h3>
+      <div class="grid3" style="gap:10px; grid-template-columns: repeat(4,1fr)">
+        <figure class="in"><img class="img" src="assets/demo_fox_final.jpg" alt="seed 2026"><figcaption class="bad">2026 <span class="tiny">no fox: "red" went to the bench</span></figcaption></figure>
+        <figure class="in"><img class="img" src="assets/demo_fox_seed2027.jpg" alt="seed 2027"><figcaption>2027</figcaption></figure>
+        <figure class="in"><img class="img" src="assets/demo_fox_seed2028.jpg" alt="seed 2028"><figcaption>2028</figcaption></figure>
+        <figure class="in"><img class="img" src="assets/demo_fox_seed2029.jpg" alt="seed 2029"><figcaption>2029</figcaption></figure>
+      </div>
+    </div>
+  </div>
+  <p class="small" style="margin-top:20px">Apple M1 Max: <b>10.8 s</b> per image at 25 steps, <b>4.6 s</b> for a 10-step preview. Seeds fixed before generating; nothing re-rolled. These saved images are the backup if the live run fails.</p>
+  <div class="foot"><span class="owner">Demo · Murat Akca</span><span class="src">notebooks/12_live_demo.ipynb · results/demo/samples.csv</span></div>
+  <aside class="notes">Now the live demo: switch to notebook 12. Ask the audience for a prompt, show the ten-step preview, then the 25-step image. Then show the text weight: at zero the caption is ignored, at one the lighthouse appears. The fox row is honest: one of four seeds drops the fox and paints the bench red. If the live run fails, these are the same images, generated with the same seeds and settings.</aside>
+</section>
+
+<!-- 12 · Demo: failures -->
+<section class="slide" data-title="Demo failures">
+  <p class="kicker">Live demo · the known failures, on new prompts</p>
+  <h2>Counts, relations and text still break</h2>
+  <div class="grid3" style="grid-template-columns: repeat(6, 1fr); gap:12px">
+    <figure class="in"><img class="img" src="assets/demo_apples_seed2026.jpg" alt="apples seed 2026"><figcaption>"Exactly five red apples on a white plate" <span class="tiny bad">six apples, one on the plate</span></figcaption></figure>
+    <figure class="in"><img class="img" src="assets/demo_apples_seed2027.jpg" alt="apples seed 2027"><figcaption>same, seed 2027 <span class="tiny bad">two apples</span></figcaption></figure>
+    <figure class="in"><img class="img" src="assets/demo_cube_seed2026.jpg" alt="cube seed 2026"><figcaption>"A blue cube on top of a red ball" <span class="tiny bad">no ball; red wall</span></figcaption></figure>
+    <figure class="in"><img class="img" src="assets/demo_cube_seed2027.jpg" alt="cube seed 2027"><figcaption>same, seed 2027 <span class="tiny bad">red cube beside it</span></figcaption></figure>
+    <figure class="in"><img class="img" src="assets/demo_sign_seed2026.jpg" alt="sign seed 2026"><figcaption>"A shop window with a sign that says OPEN" <span class="tiny bad">unreadable</span></figcaption></figure>
+    <figure class="in"><img class="img" src="assets/demo_sign_seed2027.jpg" alt="sign seed 2027"><figcaption>same, seed 2027 <span class="tiny ok">OPEN readable</span> <span class="tiny">plus garbled letters</span></figcaption></figure>
+  </div>
+  <div class="grid3" style="margin-top:22px">
+    <div class="card in"><h3 class="bad">Counts</h3><p class="small" style="margin:0">The text encoder names objects well but encodes numbers weakly.</p></div>
+    <div class="card in"><h3 class="bad">Relations</h3><p class="small" style="margin:0">Cross-attention places each word, but nothing enforces "on top of"; colors leak between objects.</p></div>
+    <div class="card in"><h3 class="bad">Text</h3><p class="small" style="margin:0">Short common words sometimes work; exact text is unreliable.</p></div>
+  </div>
+  <p class="tiny" style="margin-top:12px">DPM-Solver++ 2M, 25 steps, guidance 7.5, seeds 2026 and 2027. These explanations are interpretations, not tested causes.</p>
+  <div class="foot"><span class="owner">Demo · Murat Akca</span><span class="src">notebooks/12_live_demo.ipynb</span></div>
+  <aside class="notes">The same three failure types from Milestone 3 show up on completely new prompts: wrong counts, wrong spatial relations with colors leaking between objects, and text that is readable only sometimes. One likely reason is that the text encoder and cross-attention represent objects much better than numbers and relations, but our experiments do not isolate the cause.</aside>
+</section>
+
+<!-- 13 · Ethics -->
+<section class="slide" data-title="Ethics">
+  <p class="kicker">Responsible use</p>
+  <h2>Risks, and what we did about them</h2>
+  <div class="grid3" style="grid-template-columns: repeat(5, 1fr); gap:14px">
+    <div class="card in"><h3>Consent and privacy</h3><p class="small">A CC license is not consent from the people in a photo. The model's LAION training data is unverified, and diffusion models can memorize images.</p><p class="small ok" style="margin:0">Sources and licenses recorded; no real photos in the demo or slides.</p></div>
+    <div class="card in"><h3>Copyright</h3><p class="small">The model license (OpenRAIL-M) is not permission for every depicted person, brand or work.</p><p class="small ok" style="margin:0">CC terms kept; outputs labeled as generated, with prompt, seed and hash.</p></div>
+    <div class="card in"><h3>Deepfakes and misinformation</h3><p class="small">A synthetic photo can pass as evidence of a real event.</p><p class="small ok" style="margin:0">Safety checker on (4 blocks in 500 images), but it is not a guarantee. No identity prompts.</p></div>
+    <div class="card in"><h3>Bias and representation</h3><p class="small">57 of 100 evaluation photos show people; captions leave age, skin tone and gender open.</p><p class="small ok" style="margin:0">No fairness claim: we did not run a demographic audit. Next: a controlled study with several reviewers.</p></div>
+    <div class="card in"><h3>Environmental cost</h3><p class="small">No training, but over 4,000 images across our studies. We measured time, not energy.</p><p class="small ok" style="margin:0">10-step previews; saved outputs reused for every analysis.</p></div>
+  </div>
+  <div class="foot"><span class="owner">Group 1</span><span class="src">Final report, Section VII</span></div>
+  <aside class="notes">Five risks, each with what we actually did. Licenses are not consent, and we cannot verify the model's training data. The model license does not clear every output. Synthetic images can mislead, so we keep the safety checker and label everything as generated. We did not audit demographic bias, so we make no fairness claim. And although we did not train, we generated over four thousand images; the fast preview setting and reusing saved outputs reduce that cost.</aside>
+</section>
+
+<!-- 14 · Reflection -->
+<section class="slide" data-title="Reflection">
+  <p class="kicker">Reflection</p>
+  <h2>What we learned</h2>
+  <div class="grid2">
+    <div>
+      <div class="card in" style="margin-bottom:14px"><h3 class="ok">What worked</h3><ul class="small"><li>An explicit conditioning path that reproduces the standard pipeline exactly.</li><li>Settings chosen on validation only; the evaluation split used once.</li><li>Every number rebuilt from committed files, with regression tests.</li></ul></div>
+      <div class="card in"><h3 class="hl">Lessons</h3><ul class="small"><li>More steps or more guidance do not fix composition.</li><li>Small-sample metrics need yardsticks and paired intervals.</li><li>A high CLIP score is not a correct image.</li></ul></div>
+    </div>
+    <div>
+      <div class="card in" style="margin-bottom:14px"><h3>Limits</h3><ul class="small"><li>100 evaluation captions, one seed each.</li><li>Reviews by eye were not blinded or repeated.</li><li>One backbone: we compare settings, not model families.</li></ul></div>
+      <div class="card in"><h3>Next</h3><ul class="small"><li>More captions and seeds; several independent reviewers.</li><li>Count and relation labels to measure what CLIP misses.</li><li>Layout-aware conditioning for counts and positions.</li></ul></div>
+    </div>
+  </div>
+  <div class="foot"><span class="owner">Group 1</span><span class="src">Final report, Sections VI–VII</span></div>
+  <aside class="notes">What worked: the conditioning path, the validation-only rule and full reproducibility. What we learned: compute does not fix composition, small-sample metrics need yardsticks, and CLIP scores are not correctness. Our limits are the sample size, unblinded review and a single backbone. Next we would add captions, seeds and reviewers, label counts and relations, and try layout-aware conditioning.</aside>
+</section>
+
+<!-- 15 · Thanks -->
+<section class="slide" data-title="Questions">
+  <div style="display:grid; grid-template-columns: 1.1fr 1fr; gap:48px; height:100%; align-items:center">
+    <div>
+      <p class="kicker">Thank you</p>
+      <h1>Questions?</h1>
+      <p style="font-size:20px">Code, data manifest, every generated image, notebooks 01–12 and tests:</p>
+      <p class="mono" style="font-size:18px; color:var(--amber)">github.com/Yosephines/IE7615-Group1-Project2</p>
+    </div>
+    <div class="card">
+      <h3>Who did what</h3>
+      <table style="font-size:15px">
+        <tr><td style="text-align:left; white-space:nowrap"><b>Yosephine Tong</b></td><td style="text-align:left">dataset, guidance and sensitivity studies, repository</td></tr>
+        <tr><td style="text-align:left; white-space:nowrap"><b>Aditi Rao</b></td><td style="text-align:left">baseline generation, qualitative evaluation, final gallery</td></tr>
+        <tr><td style="text-align:left; white-space:nowrap"><b>Murat Akca</b></td><td style="text-align:left">proposal, sampler and comparative studies, presentation and demo</td></tr>
+        <tr><td style="text-align:left; white-space:nowrap"><b>Dario Garza</b></td><td style="text-align:left">CLIP embeddings, conditioning integration, quantitative evaluation, final report</td></tr>
+      </table>
+    </div>
+  </div>
+  <aside class="notes">Thank you. Everything we showed is in the repository and can be rebuilt from it. We are happy to take questions.</aside>
+</section>
+
+</div>
+<div id="progress"></div>
+<div id="ui" title="← → move · N speaker notes · O overview · F full screen · P print to PDF"><span id="count"></span></div>
+
+<script>
+(() => {
+  const slides = [...document.querySelectorAll(".slide")];
+  const deck = document.getElementById("deck");
+  let current = Math.min(Math.max((parseInt(location.hash.slice(1), 10) || 1) - 1, 0), slides.length - 1);
+
+  function fit() {
+    if (document.body.classList.contains("overview")) return;
+    const scale = Math.min(innerWidth / 1280, innerHeight / 720);
+    deck.style.transform = `translate(-50%, -50%) scale(${scale})`;
+  }
+  function go(n) {
+    current = Math.min(Math.max(n, 0), slides.length - 1);
+    slides.forEach((s, k) => s.classList.toggle("active", k === current));
+    history.replaceState(null, "", "#" + (current + 1));
+    document.getElementById("count").textContent = `${current + 1} / ${slides.length}`;
+    document.getElementById("progress").style.width = `${(100 * (current + 1)) / slides.length}%`;
+  }
+  function toggleOverview() {
+    document.body.classList.toggle("overview");
+    if (document.body.classList.contains("overview")) { deck.style.transform = "none"; slides[current].scrollIntoView({ block: "center" }); }
+    else fit();
+  }
+  addEventListener("keydown", (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key;
+    if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].includes(k)) { e.preventDefault(); go(current + 1); }
+    else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].includes(k)) { e.preventDefault(); go(current - 1); }
+    else if (k === "Home") go(0);
+    else if (k === "End") go(slides.length - 1);
+    else if (k === "n" || k === "N") document.body.classList.toggle("show-notes");
+    else if (k === "o" || k === "O" || k === "Escape") { if (k !== "Escape" || document.body.classList.contains("overview")) toggleOverview(); }
+    else if (k === "f" || k === "F") { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+    else if (k === "p" || k === "P") print();
+  });
+  slides.forEach((s, k) => s.addEventListener("click", () => { if (document.body.classList.contains("overview")) { toggleOverview(); go(k); } }));
+  addEventListener("resize", fit);
+
+  // FID yardstick (slide 7): FID of three image sets against each of nine other real photo sets.
+  // Values from results/milestone03_comparison/fid_floor_real_vs_real.csv
+  const sets = ["validation", "development 1", "development 2", "development 3", "development 4",
+                "development 5", "development 6", "development 7", "development 8"];
+  const rows = [
+    { label: "Real evaluation photos", color: "#4fc3b4", values: [201.43, 207.08, 198.00, 201.41, 206.11, 211.49, 206.43, 204.70, 202.69] },
+    { label: "Chosen (DPM++ 25)", color: "#f3b23f", values: [207.52, 218.33, 212.80, 214.71, 214.14, 222.27, 220.05, 220.74, 218.78] },
+    { label: "Baseline (PNDM 25)", color: "#8d98a5", values: [214.03, 223.68, 215.58, 218.13, 220.38, 232.07, 226.25, 226.45, 223.83] },
+  ];
+  const svg = document.getElementById("fidchart"), NS = "http://www.w3.org/2000/svg";
+  const x0 = 190, x1 = 235, left = 190, right = 660, x = (v) => left + ((v - x0) / (x1 - x0)) * (right - left);
+  const el = (tag, attrs, text) => { const n = document.createElementNS(NS, tag); for (const a in attrs) n.setAttribute(a, attrs[a]); if (text != null) n.textContent = text; svg.appendChild(n); return n; };
+  for (let v = 190; v <= 235; v += 5) {
+    el("line", { x1: x(v), x2: x(v), y1: 20, y2: 250, stroke: "#2a3340", "stroke-width": 1 });
+    el("text", { x: x(v), y: 272, fill: "#8d98a5", "font-size": 13, "text-anchor": "middle" }, v);
+  }
+  el("text", { x: (left + right) / 2, y: 295, fill: "#8d98a5", "font-size": 13, "text-anchor": "middle" }, "FID against another set of 100 real photos (lower = closer)");
+  // our headline number, measured against the caption-matched photos
+  el("line", { x1: x(195.87), x2: x(195.87), y1: 20, y2: 250, stroke: "#eef2f6", "stroke-width": 1.5, "stroke-dasharray": "4 4" });
+  el("text", { x: x(195.87) + 6, y: 32, fill: "#eef2f6", "font-size": 13 }, "196: final FID vs the photos of the same captions");
+  rows.forEach((row, r) => {
+    const y = 80 + r * 70;
+    el("text", { x: 0, y: y + 5, fill: "#c4ccd5", "font-size": 15 }, row.label);
+    const mean = row.values.reduce((a, b) => a + b, 0) / row.values.length;
+    el("line", { x1: x(Math.min(...row.values)), x2: x(Math.max(...row.values)), y1: y, y2: y, stroke: row.color, "stroke-opacity": 0.35, "stroke-width": 2 });
+    row.values.forEach((v, i) => {
+      const c = el("circle", { cx: x(v), cy: y, r: 6, fill: row.color, stroke: "#0e1116", "stroke-width": 2 });
+      const t = document.createElementNS(NS, "title"); t.textContent = `${row.label} vs ${sets[i]}: FID ${v.toFixed(1)}`; c.appendChild(t);
+    });
+    el("line", { x1: x(mean), x2: x(mean), y1: y - 16, y2: y + 16, stroke: row.color, "stroke-width": 3, "stroke-linecap": "round" });
+    el("text", { x: x(mean), y: y - 22, fill: "#eef2f6", "font-size": 13, "text-anchor": "middle" }, mean.toFixed(0));
+  });
+
+  // Wrap everything below each slide's heading in .body so it is centred vertically.
+  slides.forEach((s) => {
+    const h = s.querySelector(":scope > h2");
+    if (!h) return;
+    const body = document.createElement("div");
+    body.className = "body";
+    let n = h.nextElementSibling;
+    while (n) { const next = n.nextElementSibling; if (!n.matches(".foot, .notes")) body.appendChild(n); n = next; }
+    h.after(body);
+  });
+  if (/static|print/.test(location.search)) document.body.classList.add("static");
+  fit();
+  go(current);
+})();
+</script>
+</body>
+</html>

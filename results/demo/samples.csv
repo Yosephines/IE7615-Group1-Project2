@@ -1,0 +1,18 @@
+shot_id,group,prompt,seed,steps,guidance,text_weight,image_path,image_sha256,safety_flag,all_black,seconds,device
+fox_final,chosen,A red fox sitting on a wooden bench in a snowy park,2026,25,7.5,1.0,results/demo/images/fox_final.png,146fb09c858d517569886f4cdb94c2c35464b4d908f7d9ff45a360d02738bfe1,False,False,10.771,mps
+fox_preview,preview,A red fox sitting on a wooden bench in a snowy park,2026,10,7.5,1.0,results/demo/images/fox_preview.png,ed2fb36e181ddd39fdb02c555f3d98ddacef477eb6f4af752fe8a93ffdcf7be9,False,False,4.557,mps
+fox_seed2027,seeds,A red fox sitting on a wooden bench in a snowy park,2027,25,7.5,1.0,results/demo/images/fox_seed2027.png,93c2044062d23d253f46ebeeca76d6d4e51de314e54da45e1d3f6e1d6c8e05ad,False,False,10.751,mps
+fox_seed2028,seeds,A red fox sitting on a wooden bench in a snowy park,2028,25,7.5,1.0,results/demo/images/fox_seed2028.png,58c3ecde8f5a6104304a4c83c8b5110886397a1d125f4a1a97bbed0517f71072,False,False,10.705,mps
+fox_seed2029,seeds,A red fox sitting on a wooden bench in a snowy park,2029,25,7.5,1.0,results/demo/images/fox_seed2029.png,efb201602ffa77a1b3b6297e0c77a3f102fdcb38db104ae72b67a83d4131094a,False,False,10.709,mps
+ramen_g1,guidance,A bowl of ramen with chopsticks on a wooden table,2026,25,1.0,1.0,results/demo/images/ramen_g1.png,97f66989baa2ae5aeff6ce26a591f9d154cec933053a5f37b4f6f8d4a395aff9,False,False,5.889,mps
+ramen_g3,guidance,A bowl of ramen with chopsticks on a wooden table,2026,25,3.0,1.0,results/demo/images/ramen_g3.png,5f3ada42b003bedcba4d5c2e817ee2fe9406bc4159b8792aaad90eddca7276af,False,False,10.807,mps
+ramen_g7.5,guidance,A bowl of ramen with chopsticks on a wooden table,2026,25,7.5,1.0,results/demo/images/ramen_g7.5.png,07c13d9d9b73a5c2813125ed6441c8714720269f7de802acf01ca26d04045e59,False,False,10.762,mps
+lighthouse_w0,text_weight,A lighthouse on a rocky cliff at sunset,2026,25,7.5,0.0,results/demo/images/lighthouse_w0.png,2d6d084122fdac1b8312976b9009ed161f9447a8133d5aa78c2d671172670070,False,False,10.744,mps
+lighthouse_w0.5,text_weight,A lighthouse on a rocky cliff at sunset,2026,25,7.5,0.5,results/demo/images/lighthouse_w0.5.png,d04f5b335b7ade3cc02e9d4c50234d7d379d014d5ee8ac64c6ce93d6b6891bd9,False,False,10.722,mps
+lighthouse_w1,text_weight,A lighthouse on a rocky cliff at sunset,2026,25,7.5,1.0,results/demo/images/lighthouse_w1.png,5b74c701406bcbc7b57691d16e35de144cafd5af937102f94fa008d3045640ac,False,False,10.716,mps
+apples_seed2026,failures,Exactly five red apples on a white plate,2026,25,7.5,1.0,results/demo/images/apples_seed2026.png,7ee4d9a2314288263dee173847952a227e0801261c9857b322b0d21f790b7550,False,False,10.695,mps
+apples_seed2027,failures,Exactly five red apples on a white plate,2027,25,7.5,1.0,results/demo/images/apples_seed2027.png,9abc934aa5d1568b6a45609441f4f35a3c8dab856de0879ad3ce46766a3dbcc9,False,False,10.673,mps
+cube_seed2026,failures,A blue cube on top of a red ball,2026,25,7.5,1.0,results/demo/images/cube_seed2026.png,50c099bde7aad13747bb583c236e37a0ad03cfa8da51123c0003b8094cd07ebc,False,False,10.664,mps
+cube_seed2027,failures,A blue cube on top of a red ball,2027,25,7.5,1.0,results/demo/images/cube_seed2027.png,e8b9b071745c2735a8410e75b2a19eef3c0868e6fbb9a62d31692e026792e4b0,False,False,10.659,mps
+sign_seed2026,failures,A shop window with a sign that says OPEN,2026,25,7.5,1.0,results/demo/images/sign_seed2026.png,8b854dc6dc7ab39a40a3daab03ae9c56fe20294823b8fc689e0127dc3840d530,False,False,10.664,mps
+sign_seed2027,failures,A shop window with a sign that says OPEN,2027,25,7.5,1.0,results/demo/images/sign_seed2027.png,133bc6c92f7b4fe7840e4ff93ac4cce841f2a664d2d122c55f4b9da7a6870b37,False,False,10.662,mps

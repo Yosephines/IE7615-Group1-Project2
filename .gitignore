@@ -41,3 +41,6 @@ mlruns/
 
 # Milestone 3 comparison run: console log stays local (images, logs and features are versioned)
 /results/milestone03_comparison/run.log
+
+# Milestone 4 demo: images generated live during a presentation stay local
+/results/demo/live/
